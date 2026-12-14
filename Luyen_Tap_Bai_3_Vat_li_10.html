@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luyện tập Vật lí 10 – Bài 3: Thực hành tính sai số trong phép đo</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  :root {
+    --primary: #1a56db;
+    --primary-light: #eff6ff;
+    --success: #0e9f6e;
+    --success-bg: #def7ec;
+    --danger: #e02424;
+    --danger-bg: #fde8e8;
+    --gray-border: #d1d5db;
+    --text-main: #111827;
+    --text-sub: #4b5563;
+    --bg-page: #f3f4f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Times New Roman", sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    margin: 0;
+    padding: 12px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 840px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  header {
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 1.2rem;
+    color: var(--primary);
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+  }
+  header p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-sub);
+  }
+  .score-bar {
+    position: sticky;
+    top: 6px;
+    z-index: 100;
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .score-bar button {
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.84rem;
+  }
+  .section-title {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 9px 12px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 22px 0 12px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 1rem;
+  }
+  .question-card {
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 16px;
+    background: #fff;
+  }
+  .q-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .q-header {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.02rem;
+  }
+  .retry-btn {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .retry-btn:hover {
+    background: #e5e7eb;
+  }
+  .q-text {
+    margin-bottom: 12px;
+    font-size: 0.98rem;
+  }
+  /* Responsive images for mobile & desktop */
+  .q-img-wrap {
+    text-align: center;
+    margin: 12px 0;
+  }
+  img {
+    display: block;
+    margin: 0 auto;
+    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 4px;
+    background: #fff;
+  }
+  /* Responsive table */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  .q-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+  }
+  .q-table th, .q-table td {
+    border: 1px solid #9ca3af;
+    padding: 6px 10px;
+    text-align: center;
+  }
+  .q-table th {
+    background: #f3f4f6;
+    font-weight: 700;
+  }
+  /* MCQ Options */
+  .mcq-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--gray-border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    transition: all 0.15s;
+    max-width: 100%;
+    word-break: break-word;
+  }
+  .mcq-opt:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .mcq-opt.correct {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: #065f46;
+    font-weight: 600;
+  }
+  .mcq-opt.wrong {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: #991b1b;
+  }
+  .opt-badge {
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  /* True/False Rows */
+  .tf-row {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .tf-statement {
+    flex: 1 1 260px;
+    font-size: 0.95rem;
+  }
+  .tf-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .tf-btn {
+    padding: 6px 12px;
+    border: 1.5px solid var(--gray-border);
+    border-radius: 6px;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 64px;
+  }
+  .tf-btn.selected-correct {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+  .tf-btn.selected-wrong {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  /* Short Answer */
+  .sa-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .sa-input {
+    padding: 10px 12px;
+    border: 1.5px solid var(--gray-border);
+    border-radius: 8px;
+    font-size: 1rem;
+    width: 100%;
+    max-width: 260px;
+  }
+  .sa-check-btn {
+    padding: 10px 16px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sa-check-btn:disabled {
+    background: #9ca3af;
+    cursor: default;
+  }
+  /* Solution Box */
+  .solution-box {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border-left: 4px solid var(--success);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.94rem;
+    overflow-x: auto;
+  }
+  .solution-box.show {
+    display: block;
+    animation: fadeIn 0.25s ease-in;
+  }
+  .status-tag {
+    display: inline-block;
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.86rem;
+  }
+  .status-tag.ok { background: var(--success-bg); color: #065f46; }
+  .status-tag.err { background: var(--danger-bg); color: #991b1b; }
+  mjx-container[jax="SVG"] {
+    max-width: 100% !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Luyện tập Vật lí 10 – Bài 3: Tính sai số trong phép đo</h1>
+    <p>Chọn đáp án để xem ngay kết quả và lời giải chi tiết từng câu</p>
+  </header>
+
+  <div class="score-bar">
+    <span>Đã làm: <strong id="done-count">0/43</strong> câu | Đúng trọn vẹn: <strong id="correct-count">0</strong></span>
+    <button onclick="resetAll()">Làm lại toàn bộ</button>
+  </div>
+
+  <div class="section-title">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (28 câu)</div>
+
+    <div class="question-card" id="p1_q1-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 1.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q1')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Có mấy cách để đo các đại lượng vật lí?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q1')"><span class="opt-badge">A.</span><span>1</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q1')"><span class="opt-badge">B.</span><span>2</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q1')"><span class="opt-badge">C.</span><span>3</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q1')"><span class="opt-badge">D.</span><span>4</span></button></div>
+      <div class="solution-box" id="p1_q1-sol">
+        <div id="p1_q1-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Có <strong>2</strong> cách đo các đại lượng vật lí là: <strong>phép đo trực tiếp</strong> (đọc kết quả trực tiếp trên dụng cụ đo) và <strong>phép đo gián tiếp</strong> (tính thông qua công thức liên hệ với các đại lượng đo trực tiếp).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q2-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 2.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q2')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Chọn đáp án có từ/ cụm từ thích hợp để hoàn thành bảng sau:<div class="table-wrap"><table class="q-table"><tr><th><strong>Đơn vịĐơn vị</strong></th><th><strong>Kí hiệuKí hiệu</strong></th><th><strong>Đại lượngĐại lượng</strong></th></tr><tr><td>Kelvin</td><td>(1)</td><td>(2)</td></tr><tr><td>Ampe</td><td>A</td><td>(3)</td></tr><tr><td>candela</td><td>cd</td><td>(4)</td></tr></table></div></div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q2')"><span class="opt-badge">A.</span><span>(1) K; (2) Khối lượng; (3) Cường độ dòng điện; (4) Lượng chất.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q2')"><span class="opt-badge">B.</span><span>(1) K; (2) Nhiệt độ; (3) Cường độ dòng điện; (4) Cường độ ánh sáng.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q2')"><span class="opt-badge">C.</span><span>(1) K; (2) Nhiệt độ; (3) Cường độ dòng điện; (4) Lượng chất.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q2')"><span class="opt-badge">D.</span><span>(1) K; (2) Khối lượng; (3) Cường độ dòng điện; (4) Cường độ ánh sáng.</span></button></div>
+      <div class="solution-box" id="p1_q2-sol">
+        <div id="p1_q2-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Trong hệ đơn vị đo lường quốc tế (SI): Kelvin (kí hiệu K) là đơn vị của nhiệt độ; Ampe (kí hiệu A) là đơn vị của cường độ dòng điện; candela (kí hiệu cd) là đơn vị của cường độ ánh sáng.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q3-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 3.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q3')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Hệ SI quy định mấy đơn vị cơ bản?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q3')"><span class="opt-badge">A.</span><span>5</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q3')"><span class="opt-badge">B.</span><span>6</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q3')"><span class="opt-badge">C.</span><span>7</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q3')"><span class="opt-badge">D.</span><span>8</span></button></div>
+      <div class="solution-box" id="p1_q3-sol">
+        <div id="p1_q3-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn C):</strong><br>Hệ SI quy định <strong>7</strong> đơn vị cơ bản gồm: mét (m), kilôgam (kg), giây (s), ampe (A), kelvin (K), mol (mol) và candela (cd).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q4-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 4.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q4')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Đáp án nào sau đây gồm có một đơn vị cơ bản và một đơn vị dẫn xuất?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q4')"><span class="opt-badge">A.</span><span>Mét, kilogam.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q4')"><span class="opt-badge">B.</span><span>Niuton, mol.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q4')"><span class="opt-badge">C.</span><span>Paxcan, jun.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q4')"><span class="opt-badge">D.</span><span>Candela, kenvin.</span></button></div>
+      <div class="solution-box" id="p1_q4-sol">
+        <div id="p1_q4-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Trong các cặp đơn vị trên: <strong>Niuton (N)</strong> là đơn vị dẫn xuất (đo lực, $1\;\text{N}=1\;\text{kg}\cdot {\text{m/s}}^{2}$) và <strong>mol (mol)</strong> là đơn vị cơ bản (đo lượng chất). Các đáp án A, D đều là hai đơn vị cơ bản; đáp án C đều là hai đơn vị dẫn xuất.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q5-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 5.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q5')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Đơn vị nào sau đây không thuộc thứ nguyên $L$ [Chiều dài]?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q5')"><span class="opt-badge">A.</span><span>Dặm.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q5')"><span class="opt-badge">B.</span><span>Hải lí.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q5')"><span class="opt-badge">C.</span><span>Năm ánh sáng.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q5')"><span class="opt-badge">D.</span><span>Năm.</span></button></div>
+      <div class="solution-box" id="p1_q5-sol">
+        <div id="p1_q5-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Dặm, hải lí và năm ánh sáng đều là các đơn vị đo độ dài (có thứ nguyên $L$). <strong>Năm</strong> là đơn vị đo thời gian (có thứ nguyên $T$).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q6-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 6.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q6')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Trong hệ đơn vị SI, các đại lượng có đơn vị tương ứng là:</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q6')"><span class="opt-badge">A.</span><span>Chiều dài: km (kilômét).</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q6')"><span class="opt-badge">B.</span><span>Khối lượng: g (gam).</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q6')"><span class="opt-badge">C.</span><span>Nhiệt độ: °C (độ C).</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q6')"><span class="opt-badge">D.</span><span>Thời gian: s (giây).</span></button></div>
+      <div class="solution-box" id="p1_q6-sol">
+        <div id="p1_q6-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Trong hệ SI, đơn vị chuẩn của chiều dài là mét (m), khối lượng là kilôgam (kg), nhiệt độ là kelvin (K) và <strong>thời gian là giây (s)</strong>.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q7-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 7.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q7')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Viên bi hình cầu có bán kính $r$ đang chuyển động với tốc độ $v$ trong dầu. Viên bi chịu tác dụng của lực cản có độ lớn được cho bởi biểu thức $F=c\cdot r\cdot v$, trong đó $c$ là một hằng số. Đơn vị của $c$ theo đơn vị của lực, chiều dài và thời gian trong hệ SI là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q7')"><span class="opt-badge">A.</span><span>$\text{N}\cdot {\text{m}}^{-2}\cdot \text{s}$</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q7')"><span class="opt-badge">B.</span><span>$\text{N}\cdot \text{m}\cdot {\text{s}}^{-2}$</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q7')"><span class="opt-badge">C.</span><span>$\text{J}\cdot \text{m}\cdot {\text{s}}^{-2}$</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q7')"><span class="opt-badge">D.</span><span>$\text{J}\cdot {\text{m}}^{-2}\cdot \text{s}$</span></button></div>
+      <div class="solution-box" id="p1_q7-sol">
+        <div id="p1_q7-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn A):</strong><br>Từ công thức $F=c\cdot r\cdot v\Rightarrow c=\dfrac{F}{r\cdot v}$. Trong hệ SI: đơn vị của $F$ là $\text{N}$, bán kính $r$ là $\text{m}$, tốc độ $v$ là $\text{m/s}=\text{m}\cdot {\text{s}}^{-1}$. Do đó đơn vị của $c$ là: $\dfrac{\text{N}}{\text{m}\cdot \left(\text{m}\cdot {\text{s}}^{-1}\right)}=\text{N}\cdot {\text{m}}^{-2}\cdot \text{s}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q8-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 8.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q8')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Lực cản không khí tác động lên vật phụ thuộc vào tốc độ chuyển động của vật theo biểu thức $F=-k{v}^{2}$. Biết thứ nguyên của lực là $M\cdot L\cdot {T}^{-2}$. Thứ nguyên và đơn vị của $k$ trong hệ SI là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q8')"><span class="opt-badge">A.</span><span>$M\cdot {L}^{-2}$ và $\text{kg}\cdot \text{m}\cdot {\text{s}}^{-2}$</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q8')"><span class="opt-badge">B.</span><span>$M\cdot {L}^{-2}$ và $\text{kg}\cdot \text{m}\cdot {\text{s}}^{-1}$</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q8')"><span class="opt-badge">C.</span><span>$M\cdot {L}^{-1}$ và $\text{kg}\cdot \text{m}\cdot {\text{s}}^{-2}$</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q8')"><span class="opt-badge">D.</span><span>$M\cdot {L}^{-1}$ và $\text{kg}\cdot {\text{m}}^{-1}$</span></button></div>
+      <div class="solution-box" id="p1_q8-sol">
+        <div id="p1_q8-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Về mặt độ lớn: $k=\dfrac{F}{{v}^{2}}$. Thứ nguyên của vận tốc $v$ là $L\cdot {T}^{-1}$, suy ra thứ nguyên của ${v}^{2}$ là ${L}^{2}\cdot {T}^{-2}$. Vậy thứ nguyên của $k$ là: $\left[k\right]=\dfrac{M\cdot L\cdot {T}^{-2}}{{L}^{2}\cdot {T}^{-2}}=M\cdot {L}^{-1}$, tương ứng đơn vị trong hệ SI là $\text{kg}\cdot {\text{m}}^{-1}$ (Lưu ý: trong tài liệu gốc phương án D in nhầm thành $\text{kg}\cdot \text{m}\cdot {\text{s}}^{-1}$, chính xác phải là $\text{kg}\cdot {\text{m}}^{-1}$).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q9-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 9.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q9')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Kết quả sai số tuyệt đối của một phép đo là $0,0504$. Số chữ số có nghĩa là:</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q9')"><span class="opt-badge">A.</span><span>1</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q9')"><span class="opt-badge">B.</span><span>2</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q9')"><span class="opt-badge">C.</span><span>4</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q9')"><span class="opt-badge">D.</span><span>3</span></button></div>
+      <div class="solution-box" id="p1_q9-sol">
+        <div id="p1_q9-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Các chữ số 0 đứng bên trái chữ số khác 0 đầu tiên (số 5) không phải là chữ số có nghĩa. Các chữ số có nghĩa của $0,0504$ gồm: $5;0;4$ $\Rightarrow $ có <strong>3</strong> chữ số có nghĩa.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q10-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 10.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q10')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Để xác định tốc độ trung bình của một người đi xe đạp chuyển động trên đoạn đường từ A đến B, ta cần dùng dụng cụ đo là:</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q10')"><span class="opt-badge">A.</span><span>chỉ cần đồng hồ</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q10')"><span class="opt-badge">B.</span><span>chỉ cần thước</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q10')"><span class="opt-badge">C.</span><span>Đồng hồ và thước mét.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q10')"><span class="opt-badge">D.</span><span>Tốc kế</span></button></div>
+      <div class="solution-box" id="p1_q10-sol">
+        <div id="p1_q10-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn C):</strong><br>Tốc độ trung bình được xác định qua phép đo gián tiếp $v=\dfrac{s}{t}$, nên cần đo quãng đường $s$ bằng <strong>thước mét</strong> và thời gian $t$ bằng <strong>đồng hồ</strong>.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q11-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 11.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q11')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Sai số hệ thống là sự sai lệch do</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q11')"><span class="opt-badge">A.</span><span>phần chẵn không đọc được chính xác trên dụng cụ (gọi là sai số dụng cụ) hoặc điểm 0 ban đầu bị lệch.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q11')"><span class="opt-badge">B.</span><span>phần lẻ không đọc được chính xác trên dụng cụ (gọi là sai số dụng cụ) hoặc điểm 0 ban đầu bị lệch.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q11')"><span class="opt-badge">C.</span><span>phần lẻ không đọc được chính xác trên dụng cụ (gọi là sai số dụng cụ $ΔA′$) hoặc điểm 0 ban đầu không bị lệch.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q11')"><span class="opt-badge">D.</span><span>phần chẵn không đọc được chính xác trên dụng cụ (gọi là sai số dụng cụ $ΔA′$) hoặc điểm 0 ban đầu không bị lệch.</span></button></div>
+      <div class="solution-box" id="p1_q11-sol">
+        <div id="p1_q11-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Sai số hệ thống xuất phát từ đặc điểm cấu tạo của dụng cụ đo: do <strong>phần lẻ không đọc được chính xác trên dụng cụ</strong> (sai số dụng cụ) hoặc do <strong>điểm 0 ban đầu của dụng cụ bị lệch</strong>.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q12-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 12.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q12')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Sai số tuyệt đối ứng với mỗi lần đo là:</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q12')"><span class="opt-badge">A.</span><span>trị tuyệt đối của hiệu giữa giá trị trung bình và giá trị của mỗi lần đo.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q12')"><span class="opt-badge">B.</span><span>tổng giữa giá trị trung bình và giá trị mỗi lần đo.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q12')"><span class="opt-badge">C.</span><span>hiệu giữa giá trị trung bình và giá trị mỗi lần đo.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q12')"><span class="opt-badge">D.</span><span>một nửa trị tuyệt đối của hiệu giữa giá trị trung bình và giá trị mỗi lần đo.</span></button></div>
+      <div class="solution-box" id="p1_q12-sol">
+        <div id="p1_q12-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn A):</strong><br>Theo định nghĩa, sai số tuyệt đối ứng với lần đo thứ $i$ là: $Δ{A}_{i}=\left|\overline{A}-{A}_{i}\right|$ (trị tuyệt đối của hiệu giữa giá trị trung bình và giá trị của mỗi lần đo).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q13-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 13.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q13')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Chọn phát biểu đúng. Sai số dụng cụ thường lấy bằng</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q13')"><span class="opt-badge">A.</span><span>nửa hoặc một phần tư độ chia nhỏ nhất trên dụng cụ.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q13')"><span class="opt-badge">B.</span><span>nửa hoặc một độ chia nhỏ nhất trên dụng cụ.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q13')"><span class="opt-badge">C.</span><span>nửa hoặc hai độ chia nhỏ nhất trên dụng cụ.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q13')"><span class="opt-badge">D.</span><span>một hoặc hai độ chia nhỏ nhất trên dụng cụ.</span></button></div>
+      <div class="solution-box" id="p1_q13-sol">
+        <div id="p1_q13-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Sai số dụng cụ $Δ{A}_{\text{dc}}$ thường được lấy bằng <strong>một nửa hoặc một độ chia nhỏ nhất</strong> (ĐCNN) trên dụng cụ đo.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q14-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 14.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q14')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Sai số tương đối của một tích hoặc một thương bằng</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q14')"><span class="opt-badge">A.</span><span>hiệu các sai số tương đối của các thừa số.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q14')"><span class="opt-badge">B.</span><span>sai số tương đối của các thừa số có giá trị nhỏ nhất.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q14')"><span class="opt-badge">C.</span><span>tổng các sai số tương đối của các thừa số.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q14')"><span class="opt-badge">D.</span><span>sai số tương đối của các thừa số có giá trị lớn nhất.</span></button></div>
+      <div class="solution-box" id="p1_q14-sol">
+        <div id="p1_q14-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn C):</strong><br>Quy tắc tính sai số phép đo gián tiếp: Sai số tương đối (tỉ đối) của một tích hay một thương bằng <strong>tổng các sai số tương đối của các thừa số</strong>.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q15-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 15.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q15')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Theo quy ước, số $12,10$ có bao nhiêu chữ số có nghĩa?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q15')"><span class="opt-badge">A.</span><span>1</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q15')"><span class="opt-badge">B.</span><span>4</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q15')"><span class="opt-badge">C.</span><span>2</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q15')"><span class="opt-badge">D.</span><span>3</span></button></div>
+      <div class="solution-box" id="p1_q15-sol">
+        <div id="p1_q15-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Tất cả các chữ số khác 0 và các chữ số 0 nằm ở cuối phần thập phân đều là chữ số có nghĩa. Số $12,10$ có các chữ số có nghĩa là $1;2;1;0$ $\Rightarrow $ có <strong>4</strong> chữ số có nghĩa.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q16-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 16.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q16')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Giá trị nào sau đây có 2 chữ số có nghĩa (CSCN)?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q16')"><span class="opt-badge">A.</span><span>$201\;\text{m}$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q16')"><span class="opt-badge">B.</span><span>$0,02\;\text{m}$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q16')"><span class="opt-badge">C.</span><span>$20\;\text{m}$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q16')"><span class="opt-badge">D.</span><span>$210\;\text{m}$.</span></button></div>
+      <div class="solution-box" id="p1_q16-sol">
+        <div id="p1_q16-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Xét từng số: $201$ có 3 CSCN ($2,0,1$); $0,02$ có 1 CSCN ($2$); $20$ có 1 CSCN ($2$, chữ số 0 tận cùng của số nguyên không có dấu thập phân không tính); <strong>$210$</strong> có 2 CSCN ($2$ và $1$).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q17-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 17.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q17')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Phát biểu nào sau đây đúng? Nguyên nhân gây ra sai số của các phép đo có thể là do1. Dụng cụ đo.2. Quy trình đo.3. Chủ quan của người đo.</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q17')"><span class="opt-badge">A.</span><span>chỉ có 1 đúng.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q17')"><span class="opt-badge">B.</span><span>chỉ có 2 đúng.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q17')"><span class="opt-badge">C.</span><span>1 và 3 đúng.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q17')"><span class="opt-badge">D.</span><span>Cả 1, 2, 3 đều đúng</span></button></div>
+      <div class="solution-box" id="p1_q17-sol">
+        <div id="p1_q17-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Sai số trong phép đo vật lí có thể xuất phát từ cả 3 nguyên nhân: đặc điểm cấu tạo của dụng cụ đo, quy trình/phương pháp đo và thao tác, phản xạ chủ quan của người đo.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q18-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 18.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q18')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Vôn kế có cấp chính xác là $1$. Nếu dùng thang đo $100\;\text{V}$ để đo hiệu điện thế thì sai số dụng cụ là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q18')"><span class="opt-badge">A.</span><span>$1\;\text{V}$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q18')"><span class="opt-badge">B.</span><span>$0,5\;\text{V}$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q18')"><span class="opt-badge">C.</span><span>$2\;\text{V}$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q18')"><span class="opt-badge">D.</span><span>$1,5\;\text{V}$</span></button></div>
+      <div class="solution-box" id="p1_q18-sol">
+        <div id="p1_q18-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn A):</strong><br>Sai số dụng cụ của đồng hồ đo điện được tính theo cấp chính xác: $Δ{U}_{\text{dc}}=\dfrac{\text{Cấp chính xác}\times \text{Thang đo}}{100}=\dfrac{1\times 100}{100}=1\;\text{V}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q19-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 19.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q19')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Để đo công suất tiêu thụ trung bình trên đoạn mạch chỉ có điện trở thuần, ta cần dùng dụng cụ đo là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q19')"><span class="opt-badge">A.</span><span>Ampe kế.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q19')"><span class="opt-badge">B.</span><span>Vôn kế.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q19')"><span class="opt-badge">C.</span><span>Ampe kế và Vôn kế.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q19')"><span class="opt-badge">D.</span><span>Áp kế</span></button></div>
+      <div class="solution-box" id="p1_q19-sol">
+        <div id="p1_q19-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn C):</strong><br>Công suất tiêu thụ của đoạn mạch điện trở thuần là $P=U\cdot I$. Do đó ta cần dùng <strong>Vôn kế</strong> để đo hiệu điện thế $U$ và <strong>Ampe kế</strong> để đo cường độ dòng điện $I$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q20-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 20.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q20')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Để đo gia tốc trọng trường dựa vào dao động của con lắc đơn, ta cần dùng dụng cụ đo là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q20')"><span class="opt-badge">A.</span><span>chỉ đồng hồ</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q20')"><span class="opt-badge">B.</span><span>đồng hồ và thước</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q20')"><span class="opt-badge">C.</span><span>cân và thước.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q20')"><span class="opt-badge">D.</span><span>chỉ thước.</span></button></div>
+      <div class="solution-box" id="p1_q20-sol">
+        <div id="p1_q20-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Chu kì dao động của con lắc đơn là $T=2π\sqrt{\dfrac{l}{g}}\Rightarrow g=\dfrac{4{π}^{2}l}{{T}^{2}}$. Vậy cần dùng <strong>thước</strong> để đo chiều dài dây treo $l$ và <strong>đồng hồ</strong> để đo chu kì dao động $T$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q21-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 21.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q21')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Chọn cách viết <strong>sai</strong> kết quả của phép đo?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q21')"><span class="opt-badge">A.</span><span>$s=\left(2,000\pm 0,001\right)\;\text{m}$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q21')"><span class="opt-badge">B.</span><span>$v=\left(1,560\pm 0,011\right)\;\text{m/s}$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q21')"><span class="opt-badge">C.</span><span>$m=\left(6,08\pm 0,01\right)\;\text{g}$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q21')"><span class="opt-badge">D.</span><span>$t=\left(0,608\pm 0,01\right)\;\text{s}$.</span></button></div>
+      <div class="solution-box" id="p1_q21-sol">
+        <div id="p1_q21-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Theo quy tắc ghi kết quả đo $A=\overline{A}\pm ΔA$, bậc thập phân cuối cùng của giá trị trung bình $\overline{A}$ phải trùng với bậc thập phân của sai số tuyệt đối $ΔA$. Ở câu D, $Δt=0,01\;\text{s}$ (lấy đến hàng phần trăm) nhưng $\overline{t}=0,608\;\text{s}$ lại lấy đến hàng phần nghìn nên <strong>sai</strong> (phải viết là $0,61\pm 0,01\;\text{s}$).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q22-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 22.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q22')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Thực hiện đo chiều dài của bốn cây cầu, kết quả đo đạc nào sau đây là chính xác nhất?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q22')"><span class="opt-badge">A.</span><span>$15,34\;\text{m}\pm 0,01\;\text{m}$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q22')"><span class="opt-badge">B.</span><span>$127,4\;\text{m}\pm 0,2\;\text{m}$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q22')"><span class="opt-badge">C.</span><span>$2135,8\;\text{m}\pm 0,5\;\text{m}$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q22')"><span class="opt-badge">D.</span><span>$63,47\;\text{m}\pm 0,15\;\text{m}$.</span></button></div>
+      <div class="solution-box" id="p1_q22-sol">
+        <div id="p1_q22-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn C):</strong><br>Phép đo chính xác nhất là phép đo có <strong>sai số tỉ đối nhỏ nhất</strong>:<br>- ${δ}_{A}=\dfrac{0,01}{15,34}\cdot 100%\approx 0,065%$<br>- ${δ}_{B}=\dfrac{0,2}{127,4}\cdot 100%\approx 0,157%$<br>- ${δ}_{C}=\dfrac{0,5}{2135,8}\cdot 100%\approx 0,023%$ (nhỏ nhất)<br>- ${δ}_{D}=\dfrac{0,15}{63,47}\cdot 100%\approx 0,236%$</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q23-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 23.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q23')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Kết quả đo điện trở $R$ được viết dưới dạng: $R=\left(40\pm 1\right) Ω$. Sai số tương đối của phép đo là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q23')"><span class="opt-badge">A.</span><span>$1,0%$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q23')"><span class="opt-badge">B.</span><span>$4,0%$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q23')"><span class="opt-badge">C.</span><span>$5,0%$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q23')"><span class="opt-badge">D.</span><span>$2,5%$.</span></button></div>
+      <div class="solution-box" id="p1_q23-sol">
+        <div id="p1_q23-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Sai số tương đối của phép đo điện trở là: $δR=\dfrac{ΔR}{\overline{R}}\cdot 100%=\dfrac{1}{40}\cdot 100%=2,5%$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q24-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 24.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q24')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Giả sử chiều dài của hai đoạn thẳng có giá trị đo được lần lượt là $a=51\pm 1\;\text{cm}$ và $b=49\pm 1\;\text{cm}$. Trong các đại lượng được tính theo các cách sau đây, đại lượng nào có sai số tương đối lớn nhất?</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q24')"><span class="opt-badge">A.</span><span>$a+b$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q24')"><span class="opt-badge">B.</span><span>$a-b$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q24')"><span class="opt-badge">C.</span><span>$a\times b$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q24')"><span class="opt-badge">D.</span><span>$\dfrac{a}{b}$.</span></button></div>
+      <div class="solution-box" id="p1_q24-sol">
+        <div id="p1_q24-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn B):</strong><br>Ta tính sai số tương đối của từng đại lượng:<br>- Với $X=a+b$: $\overline{X}=51+49=100\;\text{cm}$; $ΔX=Δa+Δb=2\;\text{cm}\Rightarrow δX=\dfrac{2}{100}\cdot 100%=2%$.<br>- Với $Y=a-b$: $\overline{Y}=51-49=2\;\text{cm}$; $ΔY=Δa+Δb=2\;\text{cm}\Rightarrow δY=\dfrac{2}{2}\cdot 100%=100%$ (lớn nhất).<br>- Với $Z=a\times b$ hoặc $T=\dfrac{a}{b}$: $δZ=δT=δa+δb=\dfrac{1}{51}+\dfrac{1}{49}\approx 4%$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q25-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 25.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q25')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Một vật có khối lượng $m$ và thể tích $V$, có khối lượng riêng $ρ$ được xác định bằng công thức $ρ=\dfrac{m}{V}$. Biết sai số tỉ đối của $m$ và $V$ lần lượt là $12%$ và $5%$. Sai số tương đối của $ρ$ bằng</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q25')"><span class="opt-badge">A.</span><span>$13%$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q25')"><span class="opt-badge">B.</span><span>$2,4%$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q25')"><span class="opt-badge">C.</span><span>$6,0%$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q25')"><span class="opt-badge">D.</span><span>$17%$.</span></button></div>
+      <div class="solution-box" id="p1_q25-sol">
+        <div id="p1_q25-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Áp dụng quy tắc sai số của phép chia $ρ=\dfrac{m}{V}$: $δρ=δm+δV=12%+5%=17%$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q26-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 26.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q26')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Hình bên dưới thể hiện nhiệt kế đo nhiệt độ ${t}_{1} \left({​}^{^\circ }\text{C}\right)$ và ${t}_{2} \left({​}^{^\circ }\text{C}\right)$ của một dung dịch trước và sau khi đun. Kết quả độ tăng nhiệt độ $t$ của dung dịch này bằng<div class="q-img-wrap"><img src="data:image/png;base64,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" alt="Hình minh họa"></div></div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q26')"><span class="opt-badge">A.</span><span>$t={\left(24,0\pm 0,5\right)}^{^\circ }\text{C}$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q26')"><span class="opt-badge">B.</span><span>$t={\left(68,0\pm 0,5\right)}^{^\circ }\text{C}$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q26')"><span class="opt-badge">C.</span><span>$t={\left(44,0\pm 0,5\right)}^{^\circ }\text{C}$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q26')"><span class="opt-badge">D.</span><span>$t={\left(44,0\pm 1,0\right)}^{^\circ }\text{C}$.</span></button></div>
+      <div class="solution-box" id="p1_q26-sol">
+        <div id="p1_q26-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn D):</strong><br>Quan sát nhiệt kế: từ vạch $20$ đến $25$ chia làm 5 khoảng nên ĐCNN là ${1}^{^\circ }\text{C}$, sai số dụng cụ của mỗi lần đọc là $Δ{t}_{\text{dc}}=0,{5}^{^\circ }\text{C}$.<br>- Nhiệt độ trước khi đun: ${t}_{1}={\left(24,0\pm 0,5\right)}^{^\circ }\text{C}$.<br>- Nhiệt độ sau khi đun: ${t}_{2}={\left(68,0\pm 0,5\right)}^{^\circ }\text{C}$.<br>- Độ tăng nhiệt độ: $\overline{t}={\overline{t}}_{2}-{\overline{t}}_{1}=68,0-24,0=44,{0}^{^\circ }\text{C}$ và sai số tuyệt đối của hiệu là $Δt=Δ{t}_{1}+Δ{t}_{2}=0,5+0,5=1,{0}^{^\circ }\text{C}$.<br>Vậy $t={\left(44,0\pm 1,0\right)}^{^\circ }\text{C}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q27-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 27.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q27')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Trong thí nghiệm tính vận tốc của vật chuyển động thẳng đều, kết quả đo quãng đường $s=8,255\pm 0,245\;\text{m}$ và thời gian $t=4,025\pm 0,120\;\text{s}$. Kết quả của phép tính vận tốc là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q27')"><span class="opt-badge">A.</span><span>$2,051\pm 0,122\;\text{m/s}$</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q27')"><span class="opt-badge">B.</span><span>$2,510\pm 0,122\;\text{m/s}$.</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q27')"><span class="opt-badge">C.</span><span>$2,051\pm 0,242\;\text{m/s}$.</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q27')"><span class="opt-badge">D.</span><span>$2,510\pm 0,242\;\text{m/s}$</span></button></div>
+      <div class="solution-box" id="p1_q27-sol">
+        <div id="p1_q27-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn A):</strong><br>- Giá trị trung bình của vận tốc: $\overline{v}=\dfrac{\overline{s}}{\overline{t}}=\dfrac{8,255}{4,025}\approx 2,051\;\text{m/s}$.<br>- Sai số tỉ đối của vận tốc: $δv=δs+δt=\dfrac{0,245}{8,255}+\dfrac{0,120}{4,025}\approx 0,02968+0,02981=0,05949 \left(5,95%\right)$.<br>- Sai số tuyệt đối: $Δv=\overline{v}\cdot δv=2,051\times 0,05949\approx 0,122\;\text{m/s}$.<br>Vậy $v=2,051\pm 0,122\;\text{m/s}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p1_q28-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 28.</span>
+        <button class="retry-btn" onclick="resetQuestion('p1_q28')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Trong thí nghiệm tính công của lực $F$, kết quả đo lực $F=\left(15,045\pm 0,625\right)\;\text{N}$ và quãng đường $s=\left(5,125\pm 0,095\right)\;\text{m}$. Kết quả của phép tính công là</div>
+      <div class="mcq-options"><button class="mcq-opt" data-ltr="A" onclick="checkMCQ(this, 'A', 'p1_q28')"><span class="opt-badge">A.</span><span>$77,106\pm 6,008\;\text{J}$.</span></button><button class="mcq-opt" data-ltr="B" onclick="checkMCQ(this, 'B', 'p1_q28')"><span class="opt-badge">B.</span><span>$2,936\pm 6,008\;\text{J}$</span></button><button class="mcq-opt" data-ltr="C" onclick="checkMCQ(this, 'C', 'p1_q28')"><span class="opt-badge">C.</span><span>$77,106\pm 4,632\;\text{J}$</span></button><button class="mcq-opt" data-ltr="D" onclick="checkMCQ(this, 'D', 'p1_q28')"><span class="opt-badge">D.</span><span>$77,106\pm 4,632%\;\text{J}$.</span></button></div>
+      <div class="solution-box" id="p1_q28-sol">
+        <div id="p1_q28-status"></div>
+        <div><strong>Lời giải chi tiết (Chọn C):</strong><br>- Giá trị trung bình của công cơ học: $\overline{A}=\overline{F}\cdot \overline{s}=15,045\times 5,125\approx 77,106\;\text{J}$.<br>- Sai số tỉ đối: $δA=δF+δs=\dfrac{0,625}{15,045}+\dfrac{0,095}{5,125}\approx 0,04154+0,01854=0,06008 \left(6,008%\right)$.<br>- Sai số tuyệt đối: $ΔA=\overline{A}\cdot δA=77,106\times 0,06008\approx 4,632\;\text{J}$.<br>Vậy $A=77,106\pm 4,632\;\text{J}$ (Lưu ý: trong đề gốc phương án C bị gõ nhầm là $6,008\;\text{J}$ trùng với phương án A; giá trị đúng của $ΔA$ là $4,632\;\text{J}$).</div>
+      </div>
+    </div>
+    
+<div class="section-title">PHẦN II. Câu trắc nghiệm đúng sai (9 câu)</div>
+
+    <div class="question-card" id="p2_q1-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 1.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q1')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Cho các phát biểu về phép đo trực tiếp sau, phát biểu nào <strong>đúng</strong>, phát biểu nào <strong>sai</strong>?</div>
+      
+        <div class="tf-row" id="p2_q1-a">
+          <div class="tf-statement"><strong>a)</strong> Đo tốc độ trung bình của một vật bằng thước đo chiều dài và đồng hồ bấm giây.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q1', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q1', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q1-b">
+          <div class="tf-statement"><strong>b)</strong> Đo chiều dài chiếc bút chì bằng thước đo chiều dài.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q1', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q1', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q1-c">
+          <div class="tf-statement"><strong>c)</strong> Đo khối lượng của 5 quả táo bằng khối lượng những quả tạ có trọng lượng $2\;\text{N}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q1', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q1', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q1-d">
+          <div class="tf-statement"><strong>d)</strong> Đo thời gian đi từ nhà đến trường bằng đồng hồ bấm giây.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q1', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q1', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q1-sol">
+        <div id="p2_q1-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Sai.</strong> Tốc độ trung bình tính qua công thức $v=\dfrac{s}{t}$ từ kết quả đo quãng đường và thời gian nên là phép đo <strong>gián tiếp</strong>.<br><strong>b) Đúng.</strong> Đọc trực tiếp số đo chiều dài trên thước nên là phép đo trực tiếp.<br><strong>c) Đúng.</strong> So sánh trực tiếp khối lượng vật với khối lượng quả cân mẫu trên cân đòn là phép đo trực tiếp.<br><strong>d) Đúng.</strong> Đọc trực tiếp khoảng thời gian trên đồng hồ nên là phép đo trực tiếp.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q2-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 2.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q2')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Hai người cùng đo chiều dài của cánh cửa sổ, kết quả thu được như sau:- Người thứ nhất: $d=120\pm 1\;\text{cm}$- Người thứ hai: $d=120\pm 2\;\text{cm}$</div>
+      
+        <div class="tf-row" id="p2_q2-a">
+          <div class="tf-statement"><strong>a)</strong> Sai số tỷ đối được xác định bằng tỉ số giữa sai số tuyệt đối và giá trị trung bình của chiều dài cánh cửa sổ: $δd=\dfrac{Δd}{\overline{d}}\cdot 100%$</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q2', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q2', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q2-b">
+          <div class="tf-statement"><strong>b)</strong> Sai số tỷ đối của phép đo của người thứ nhất là $8,3%$</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q2', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q2', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q2-c">
+          <div class="tf-statement"><strong>c)</strong> Sai số tỷ đối của phép đo của người thứ hai là $1,67%$</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q2', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q2', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q2-d">
+          <div class="tf-statement"><strong>d)</strong> Người thứ hai đo chính xác hơn người thứ nhất vì sai số tỉ đối của người thứ nhất lớn hơn.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q2', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q2', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q2-sol">
+        <div id="p2_q2-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Đúng.</strong> Đúng định nghĩa công thức tính sai số tỉ đối (tương đối).<br><strong>b) Sai.</strong> $δ{d}_{1}=\dfrac{1}{120}\cdot 100%\approx 0,83%$ (không phải $8,3%$).<br><strong>c) Đúng.</strong> $δ{d}_{2}=\dfrac{2}{120}\cdot 100%\approx 1,67%$.<br><strong>d) Sai.</strong> Vì $δ{d}_{1}=0,83%<δ{d}_{2}=1,67%$ nên <strong>người thứ nhất</strong> đo chính xác hơn người thứ hai.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q3-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 3.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q3')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Trong các phát biểu dưới đây, phát biểu nào <strong>đúng</strong>, phát biểu nào <strong>sai</strong>?</div>
+      
+        <div class="tf-row" id="p2_q3-a">
+          <div class="tf-statement"><strong>a)</strong> Dùng thước đo chiều cao là phép đo trực tiếp.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q3', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q3', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q3-b">
+          <div class="tf-statement"><strong>b)</strong> Dùng cân đo cân nặng là phép đo gián tiếp.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q3', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q3', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q3-c">
+          <div class="tf-statement"><strong>c)</strong> Dùng cân và ca đong đo khối lượng riêng của nước là phép đo trực tiếp.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q3', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q3', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q3-d">
+          <div class="tf-statement"><strong>d)</strong> Dùng đồng hồ và cột cây số đo tốc độ của người lái xe là phép đo gián tiếp.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q3', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q3', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q3-sol">
+        <div id="p2_q3-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Đúng.</strong> Đọc trực tiếp giá trị chiều cao trên thước đo.<br><strong>b) Sai.</strong> Đọc trực tiếp giá trị khối lượng trên cân nên là phép đo <strong>trực tiếp</strong>.<br><strong>c) Sai.</strong> Phải tính qua công thức $ρ=\dfrac{m}{V}$ nên là phép đo <strong>gián tiếp</strong>.<br><strong>d) Đúng.</strong> Tính tốc độ thông qua công thức $v=\dfrac{s}{t}$ từ quãng đường và thời gian đo được.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q4-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 4.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q4')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Trong các phát biểu dưới đây, phát biểu nào <strong>đúng</strong>, phát biểu nào <strong>sai</strong>?</div>
+      
+        <div class="tf-row" id="p2_q4-a">
+          <div class="tf-statement"><strong>a)</strong> Sai số tương đối của một tích hoặc thương bằng tổng sai số tương đối của các thừa số.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q4', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q4', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q4-b">
+          <div class="tf-statement"><strong>b)</strong> Sai số tuyệt đối của một tổng hay hiệu bằng tổng sai số tuyệt đối của các số hạng.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q4', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q4', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q4-c">
+          <div class="tf-statement"><strong>c)</strong> Sai số tuyệt đối của phép đo bằng tổng hay hiệu của sai số ngẫu nhiên và sai số dụng cụ.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q4', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q4', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q4-d">
+          <div class="tf-statement"><strong>d)</strong> Sai số tương đối bằng tỉ số giữa giá trị trung bình của đại lượng cần đo và sai số tuyệt đối.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q4', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q4', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q4-sol">
+        <div id="p2_q4-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Đúng.</strong> Đúng quy tắc xác định sai số của phép đo gián tiếp dạng tích/thương.<br><strong>b) Đúng.</strong> Đúng quy tắc xác định sai số của phép đo gián tiếp dạng tổng/hiệu.<br><strong>c) Sai.</strong> Sai số tuyệt đối của phép đo luôn bằng <strong>tổng</strong> sai số ngẫu nhiên và sai số dụng cụ: $ΔA=\overline{ΔA}+Δ{A}_{\text{dc}}$.<br><strong>d) Sai.</strong> Sai số tương đối là tỉ số giữa <strong>sai số tuyệt đối</strong> và <strong>giá trị trung bình</strong>: $δA=\dfrac{ΔA}{\overline{A}}\cdot 100%$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q5-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 5.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q5')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Không có một phép đo nào có thể cho ta giá trị đúng của các đại lượng cần đo, mọi phép đo đều có sai số.</div>
+      
+        <div class="tf-row" id="p2_q5-a">
+          <div class="tf-statement"><strong>a)</strong> Sai số được chia thành 2 loại: sai số hệ thống và sai số ngẫu nhiên.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q5', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q5', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q5-b">
+          <div class="tf-statement"><strong>b)</strong> Sai số ngẫu nhiên thường có nguyên nhân rõ ràng và được khắc phục bằng cách thực hiện phép đo nhiều lần.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q5', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q5', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q5-c">
+          <div class="tf-statement"><strong>c)</strong> Sai số hệ thống có thể hạn chế bằng cách: hiệu chỉnh dụng cụ trước khi đo, lựa chọn dụng cụ đo phù hợp, thao tác đo đúng cách.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q5', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q5', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q5-d">
+          <div class="tf-statement"><strong>d)</strong> Khi dùng cân khối lượng có sai số dụng cụ là $0,01\;\text{g}$ để đo khối lượng của một vật thì kết quả đo được luôn tăng thêm $0,01\;\text{g}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q5', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q5', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q5-sol">
+        <div id="p2_q5-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Đúng.</strong> Phân loại chuẩn theo SGK Vật lí 10.<br><strong>b) Sai.</strong> Sai số ngẫu nhiên thường có <strong>nguyên nhân không rõ ràng</strong> (do thao tác, phản xạ, yếu tố ngẫu nhiên bên ngoài).<br><strong>c) Đúng.</strong> Đây là các biện pháp chuẩn để giảm sai số hệ thống.<br><strong>d) Sai.</strong> Sai số dụng cụ cho biết khoảng không chắc chắn $\pm 0,01\;\text{g}$ quanh giá trị đo được, không phải kết quả luôn tăng thêm $0,01\;\text{g}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q6-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 6.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q6')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Một học sinh sử dụng thước thẳng để đo chiều dài của một cây bút chì. Sau ba lần đo, chiều dài cây bút chì lần lượt là: $13,50\;\text{cm}$; $13,30\;\text{cm}$; $13,70\;\text{cm}$.</div>
+      
+        <div class="tf-row" id="p2_q6-a">
+          <div class="tf-statement"><strong>a)</strong> Giới hạn đo của cây thước là $20\;\text{cm}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q6', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q6', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q6-b">
+          <div class="tf-statement"><strong>b)</strong> Sai số dụng cụ của thước đo trên là $0,5\;\text{cm}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q6', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q6', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q6-c">
+          <div class="tf-statement"><strong>c)</strong> Chiều dài của cây bút chì được ghi dưới dạng: $l=13,5\pm 0,18 \left(\text{cm}\right)$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q6', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q6', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q6-d">
+          <div class="tf-statement"><strong>d)</strong> Sai số tương đối của phép đo chiều dài cây bút là $13%$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q6', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q6', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q6-sol">
+        <div id="p2_q6-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Sai.</strong> Không có dữ kiện nào trong đề bài cho biết giới hạn đo của thước là $20\;\text{cm}$.<br><strong>b) Sai.</strong> Các số đo ghi đến $0,01\;\text{cm}$ (tức ĐCNN là $0,1\;\text{cm}$ hoặc $0,01\;\text{cm}$), sai số dụng cụ không thể lớn tới $0,5\;\text{cm}$.<br><strong>c) Sai.</strong> Giá trị trung bình $\overline{l}=\dfrac{13,50+13,30+13,70}{3}=13,50\;\text{cm}$; sai số tuyệt đối trung bình $\overline{Δl}=\dfrac{0+0,20+0,20}{3}\approx 0,13\;\text{cm}$ (cộng thêm sai số dụng cụ $0,05\;\text{cm}$ sẽ ra $0,18\;\text{cm}$, nhưng cách viết $13,5\pm 0,18$ sai quy tắc chữ số có nghĩa vì bậc thập phân không khớp: phải là $13,50\pm 0,18\;\text{cm}$ hoặc $13,5\pm 0,2\;\text{cm}$).<br><strong>d) Sai.</strong> Với $Δl\approx 0,18\;\text{cm}$ và $\overline{l}=13,50\;\text{cm}$ thì $δl=\dfrac{0,18}{13,50}\cdot 100%\approx 1,33%$ (không phải $13%$).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q7-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 7.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q7')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Hai người cùng đo chiều dài của cánh cửa sổ, kết quả thu được như sau:Người thứ nhất đo được: $d=120\pm 1\;\text{cm}$. Người thứ hai đo được: $d=120\pm 2\;\text{cm}$.</div>
+      
+        <div class="tf-row" id="p2_q7-a">
+          <div class="tf-statement"><strong>a)</strong> Cả hai người đều dùng phép đo gián tiếp.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q7', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q7', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q7-b">
+          <div class="tf-statement"><strong>b)</strong> Sai số tương đối của phép đo của người thứ nhất là $0,83%$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q7', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q7', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q7-c">
+          <div class="tf-statement"><strong>c)</strong> Sai số tương đối của phép đo của người thứ hai là $1,67%$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q7', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q7', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q7-d">
+          <div class="tf-statement"><strong>d)</strong> Người thứ hai đo chính xác hơn người thứ nhất.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q7', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q7', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q7-sol">
+        <div id="p2_q7-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Sai.</strong> Đo chiều dài cánh cửa sổ bằng thước là phép đo <strong>trực tiếp</strong>.<br><strong>b) Đúng.</strong> $δ{d}_{1}=\dfrac{1}{120}\cdot 100%\approx 0,83%$.<br><strong>c) Đúng.</strong> $δ{d}_{2}=\dfrac{2}{120}\cdot 100%\approx 1,67%$.<br><strong>d) Sai.</strong> Người thứ nhất có sai số tương đối nhỏ hơn ($0,83%<1,67%$) nên người thứ nhất đo chính xác hơn.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q8-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 8.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q8')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Tiến hành đo thời gian chuyển động của một viên bi ta thu được kết quả như sau: $1,553\;\text{s}$; $1,549\;\text{s}$; $1,556\;\text{s}$.</div>
+      
+        <div class="tf-row" id="p2_q8-a">
+          <div class="tf-statement"><strong>a)</strong> Thời gian trung bình viên bi chuyển động là $1,553\;\text{s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q8', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q8', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q8-b">
+          <div class="tf-statement"><strong>b)</strong> Sai số tuyệt đối ứng với lần đo thứ 2 là $0,003\;\text{s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q8', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q8', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q8-c">
+          <div class="tf-statement"><strong>c)</strong> Sai số tuyệt đối trung bình là $0,0024\;\text{s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q8', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q8', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q8-d">
+          <div class="tf-statement"><strong>d)</strong> Kết quả phép đo là $t=1,553\pm 0,0078\;\text{s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q8', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q8', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q8-sol">
+        <div id="p2_q8-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Đúng.</strong> $\overline{t}=\dfrac{1,553+1,549+1,556}{3}=\dfrac{4,658}{3}\approx 1,553\;\text{s}$.<br><strong>b) Sai.</strong> $Δ{t}_{2}=\left|1,553-1,549\right|=0,004\;\text{s}$ (không phải $0,003\;\text{s}$).<br><strong>c) Sai.</strong> $Δ{t}_{1}=0$; $Δ{t}_{2}=0,004\;\text{s}$; $Δ{t}_{3}=0,003\;\text{s}\Rightarrow \overline{Δt}=\dfrac{0+0,004+0,003}{3}\approx 0,0023\;\text{s}$ (kể cả không làm tròn $\overline{t}$ thì $\overline{Δt}=\dfrac{0,00033+0,00367+0,00333}{3}\approx 0,00244\;\text{s}$).<br><strong>d) Sai.</strong> Nếu tính cả sai số dụng cụ đồng hồ hiện số $Δ{t}_{\text{dc}}=0,001\;\text{s}$ thì $Δt=0,0023+0,001=0,0033\;\text{s}\approx 0,003\;\text{s}$, kết quả phải viết là $t=1,553\pm 0,003\;\text{s}$ (cách viết $1,553\pm 0,0078$ vừa sai giá trị sai số vừa sai bậc thập phân).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p2_q9-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 9.</span>
+        <button class="retry-btn" onclick="resetQuestion('p2_q9')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Để xác định tốc độ của một vật chuyển động thẳng đều, một người đã đo quãng đường vật đi được bằng $\left(18\pm 0,3\right)\;\text{m}$ trong khoảng thời gian là $\left(3,0\pm 0,2\right)\;\text{s}$.</div>
+      
+        <div class="tf-row" id="p2_q9-a">
+          <div class="tf-statement"><strong>a)</strong> Vận tốc trung bình của xe là $6\;\text{m/s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q9', 'a', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q9', 'a', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q9-b">
+          <div class="tf-statement"><strong>b)</strong> Sai số tương đối của phép đo là $0,4\;\text{m/s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q9', 'b', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q9', 'b', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q9-c">
+          <div class="tf-statement"><strong>c)</strong> Tốc độ lớn nhất của vật là $6,1\;\text{m/s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q9', 'c', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q9', 'c', false, this)">Sai</button>
+          </div>
+        </div>
+        
+        <div class="tf-row" id="p2_q9-d">
+          <div class="tf-statement"><strong>d)</strong> Kết quả phép đo vận tốc của vật là $v=6,0\pm 0,5\;\text{m/s}$.</div>
+          <div class="tf-btns">
+            <button class="tf-btn" data-val="true" onclick="checkTF('p2_q9', 'd', true, this)">Đúng</button>
+            <button class="tf-btn" data-val="false" onclick="checkTF('p2_q9', 'd', false, this)">Sai</button>
+          </div>
+        </div>
+        
+      <div class="solution-box" id="p2_q9-sol">
+        <div id="p2_q9-status"></div>
+        <div><strong>Lời giải chi tiết:</strong><br><strong>a) Đúng.</strong> $\overline{v}=\dfrac{\overline{s}}{\overline{t}}=\dfrac{18}{3,0}=6\;\text{m/s}$ (viết theo chữ số có nghĩa là $6,0\;\text{m/s}$).<br><strong>b) Sai.</strong> Sai số tương đối phải tính theo phần trăm ($δv=\dfrac{0,3}{18}+\dfrac{0,2}{3,0}\approx 8,33%$), không có đơn vị $\text{m/s}$.<br><strong>c) Sai.</strong> Tốc độ lớn nhất có thể nhận được là ${v}_{max}=\overline{v}+Δv=6,0+0,5=6,5\;\text{m/s}$.<br><strong>d) Đúng.</strong> $Δv=\overline{v}\cdot δv=6,0\times \left(\dfrac{0,3}{18}+\dfrac{0,2}{3,0}\right)=6,0\times \dfrac{1,5}{18}=0,5\;\text{m/s}$. Vậy $v=6,0\pm 0,5\;\text{m/s}$.</div>
+      </div>
+    </div>
+    
+<div class="section-title">PHẦN III. Câu trắc nghiệm trả lời ngắn – Tự luận (7 câu)</div>
+
+    <div class="question-card" id="p3_q1-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 1.</span>
+        <button class="retry-btn" onclick="resetQuestion('p3_q1')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Khi đo khối lượng của một túi trái cây bằng cân đồng hồ, thu được kết quả: $4,2\;\text{kg}$; $4,4\;\text{kg}$; $4,4\;\text{kg}$; $4,2\;\text{kg}$. Hãy xác định sai số tuyệt đối, sai số tương đối của phép đo và biểu diễn kết quả đo. Biết sai số dụng cụ là $0,1\;\text{kg}$.</div>
+      
+        <div class="sa-box">
+          <input type="text" class="sa-input" id="p3_q1-input" placeholder="Nhập đáp án (VD: 3,5±0,3)" onkeydown="if(event.key==='Enter') checkSA('p3_q1')">
+          <button class="sa-check-btn" id="p3_q1-btn" onclick="checkSA('p3_q1')">Kiểm tra</button>
+        </div>
+        
+      <div class="solution-box" id="p3_q1-sol">
+        <div id="p3_q1-status"></div>
+        <div><strong>Đáp án chuẩn:</strong> <code>4,3±0,2</code><br><strong>Giải thích chi tiết:</strong><br>- Giá trị trung bình của khối lượng túi trái cây:<br>  $\overline{m}=\dfrac{4,2+4,4+4,4+4,2}{4}=4,3\;\text{kg}$.<br>- Sai số tuyệt đối của từng lần đo:<br>  $Δ{m}_{1}=\left|4,3-4,2\right|=0,1\;\text{kg}$; $Δ{m}_{2}=\left|4,3-4,4\right|=0,1\;\text{kg}$;<br>  $Δ{m}_{3}=\left|4,3-4,4\right|=0,1\;\text{kg}$; $Δ{m}_{4}=\left|4,3-4,2\right|=0,1\;\text{kg}$.<br>- Sai số tuyệt đối trung bình (sai số ngẫu nhiên):<br>  $\overline{Δm}=\dfrac{0,1+0,1+0,1+0,1}{4}=0,1\;\text{kg}$.<br>- <strong>Sai số tuyệt đối của phép đo:</strong><br>  $Δm=\overline{Δm}+Δ{m}_{\text{dc}}=0,1+0,1=0,2\;\text{kg}$.<br>- <strong>Sai số tương đối của phép đo:</strong><br>  $δm=\dfrac{Δm}{\overline{m}}\cdot 100%=\dfrac{0,2}{4,3}\cdot 100%\approx 4,65%$.<br>- <strong>Biểu diễn kết quả đo:</strong> $m=\left(4,3\pm 0,2\right)\;\text{kg}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p3_q2-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 2.</span>
+        <button class="retry-btn" onclick="resetQuestion('p3_q2')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Hãy xác định thứ nguyên và đơn vị của các đại lượng khối lượng riêng $ρ$, công suất $P$ và áp suất $p$ trong hệ SI. Biết thứ nguyên của lực là $M\cdot L\cdot {T}^{-2}$.</div>
+      
+        <div class="sa-box">
+          <button class="sa-check-btn" id="p3_q2-btn" onclick="revealEssay('p3_q2')">Xem hướng dẫn giải chi tiết</button>
+        </div>
+        
+      <div class="solution-box" id="p3_q2-sol">
+        <div id="p3_q2-status"></div>
+        <div><strong>Giải thích chi tiết:</strong><br>- **Khối lượng riêng ($ρ=\dfrac{m}{V}$):**<br>  + Thứ nguyên: $\left[ρ\right]=\dfrac{M}{{L}^{3}}=M\cdot {L}^{-3}$.<br>  + Đơn vị trong hệ SI: ${\text{kg/m}}^{3}$ (hoặc $\text{kg}\cdot {\text{m}}^{-3}$).<br>- **Công suất ($P=\dfrac{A}{t}=\dfrac{F\cdot s}{t}$):**<br>  + Thứ nguyên: $\left[P\right]=\dfrac{\left(M\cdot L\cdot {T}^{-2}\right)\cdot L}{T}=M\cdot {L}^{2}\cdot {T}^{-3}$.<br>  + Đơn vị trong hệ SI: $\text{W}$ (Oát), với $1\;\text{W}=1\;\text{J/s}=1\;\text{kg}\cdot {\text{m}}^{2}\cdot {\text{s}}^{-3}$.<br>- **Áp suất ($p=\dfrac{F}{S}$):**<br>  + Thứ nguyên: $\left[p\right]=\dfrac{M\cdot L\cdot {T}^{-2}}{{L}^{2}}=M\cdot {L}^{-1}\cdot {T}^{-2}$.<br>  + Đơn vị trong hệ SI: $\text{Pa}$ (Paxcan), với $1\;\text{Pa}=1{\;\text{N/m}}^{2}=1\;\text{kg}\cdot {\text{m}}^{-1}\cdot {\text{s}}^{-2}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p3_q3-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 3.</span>
+        <button class="retry-btn" onclick="resetQuestion('p3_q3')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Hãy xác định số CSCN của các số sau đây: $123,45$; $1,990$; $3,110\cdot {10}^{-9}$; $1 907,21$; $0,002 099$; $12 768 000$.</div>
+      
+        <div class="sa-box">
+          <input type="text" class="sa-input" id="p3_q3-input" placeholder="Nhập đáp án (VD: 5; 4; 4; 6; 4; 5)" onkeydown="if(event.key==='Enter') checkSA('p3_q3')">
+          <button class="sa-check-btn" id="p3_q3-btn" onclick="checkSA('p3_q3')">Kiểm tra</button>
+        </div>
+        
+      <div class="solution-box" id="p3_q3-sol">
+        <div id="p3_q3-status"></div>
+        <div><strong>Đáp án chuẩn:</strong> <code>5; 4; 4; 6; 4; 5</code><br><strong>Giải thích chi tiết:</strong><br>- $123,45$: có <strong>5</strong> chữ số có nghĩa ($1,2,3,4,5$).<br>- $1,990$: có <strong>4</strong> chữ số có nghĩa ($1,9,9,0$ — chữ số 0 tận cùng sau dấu thập phân có nghĩa).<br>- $3,110\cdot {10}^{-9}$: có <strong>4</strong> chữ số có nghĩa ($3,1,1,0$ — chỉ xét phần hệ số trước lũy thừa của 10).<br>- $1 907,21$: có <strong>6</strong> chữ số có nghĩa ($1,9,0,7,2,1$ — chữ số 0 nằm giữa các chữ số khác 0 có nghĩa).<br>- $0,002 099$: có <strong>4</strong> chữ số có nghĩa ($2,0,9,9$ — các chữ số 0 đứng đầu không có nghĩa).<br>- $12 768 000$: có <strong>5</strong> chữ số có nghĩa ($1,2,7,6,8$ — các chữ số 0 tận cùng của số nguyên không có dấu thập phân không tính).</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p3_q4-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 4.</span>
+        <button class="retry-btn" onclick="resetQuestion('p3_q4')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Một học sinh đo cường độ dòng điện đi qua các đèn ${\text{Đ}}_{1}$ và ${\text{Đ}}_{2}$ mắc song song thu được các giá trị lần lượt là ${I}_{1}=\left(2,0\pm 0,1\right)\;\text{A}$ và ${I}_{2}=\left(1,5\pm 0,2\right)\;\text{A}$. Viết kết quả tính cường độ dòng điện $I$ trong mạch chính. <em>(Kết quả lấy đến 1 chữ số sau dấu phẩy thập phân)</em>.</div>
+      
+        <div class="sa-box">
+          <input type="text" class="sa-input" id="p3_q4-input" placeholder="Nhập đáp án (VD: 3,5±0,3)" onkeydown="if(event.key==='Enter') checkSA('p3_q4')">
+          <button class="sa-check-btn" id="p3_q4-btn" onclick="checkSA('p3_q4')">Kiểm tra</button>
+        </div>
+        
+      <div class="solution-box" id="p3_q4-sol">
+        <div id="p3_q4-status"></div>
+        <div><strong>Đáp án chuẩn:</strong> <code>3,5±0,3</code><br><strong>Giải thích chi tiết:</strong><br>Vì hai đèn mắc song song nên cường độ dòng điện mạch chính là: $I={I}_{1}+{I}_{2}$.<br>- Giá trị trung bình: $\overline{I}={\overline{I}}_{1}+{\overline{I}}_{2}=2,0+1,5=3,5\;\text{A}$.<br>- Sai số tuyệt đối của tổng: $ΔI=Δ{I}_{1}+Δ{I}_{2}=0,1+0,2=0,3\;\text{A}$.<br>- <strong>Kết quả đo:</strong> $I=\left(3,5\pm 0,3\right)\;\text{A}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p3_q5-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 5.</span>
+        <button class="retry-btn" onclick="resetQuestion('p3_q5')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Trong một thí nghiệm, nhiệt độ của một lượng chất lỏng thay đổi từ ${t}_{1}={\left(18,0\pm 0,2\right)}^{^\circ }\text{C}$ đến ${t}_{2}={\left(23,5\pm 0,5\right)}^{^\circ }\text{C}$. Viết kết quả độ thay đổi nhiệt độ $t$ của chất lỏng. <em>(Kết quả lấy đến 1 chữ số sau dấu phẩy thập phân)</em>.</div>
+      
+        <div class="sa-box">
+          <input type="text" class="sa-input" id="p3_q5-input" placeholder="Nhập đáp án (VD: 3,5±0,3)" onkeydown="if(event.key==='Enter') checkSA('p3_q5')">
+          <button class="sa-check-btn" id="p3_q5-btn" onclick="checkSA('p3_q5')">Kiểm tra</button>
+        </div>
+        
+      <div class="solution-box" id="p3_q5-sol">
+        <div id="p3_q5-status"></div>
+        <div><strong>Đáp án chuẩn:</strong> <code>5,5±0,7</code><br><strong>Giải thích chi tiết:</strong><br>Độ thay đổi nhiệt độ của chất lỏng là: $t={t}_{2}-{t}_{1}$.<br>- Giá trị trung bình: $\overline{t}={\overline{t}}_{2}-{\overline{t}}_{1}=23,5-18,0=5,{5}^{^\circ }\text{C}$.<br>- Sai số tuyệt đối của hiệu: $Δt=Δ{t}_{2}+Δ{t}_{1}=0,5+0,2=0,{7}^{^\circ }\text{C}$.<br>- <strong>Kết quả đo:</strong> $t={\left(5,5\pm 0,7\right)}^{^\circ }\text{C}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p3_q6-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 6.</span>
+        <button class="retry-btn" onclick="resetQuestion('p3_q6')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Một tấm bìa hình chữ nhật có chiều dài $a=\left(20,3\pm 0,2\right)\;\text{cm}$ và chiều rộng $b=\left(10,8\pm 0,1\right)\;\text{cm}$. Viết kết quả tính diện tích $S$ của tấm bìa. <em>(Kết quả lấy đến 1 chữ số sau dấu phẩy thập phân)</em>.</div>
+      
+        <div class="sa-box">
+          <input type="text" class="sa-input" id="p3_q6-input" placeholder="Nhập đáp án (VD: 3,5±0,3)" onkeydown="if(event.key==='Enter') checkSA('p3_q6')">
+          <button class="sa-check-btn" id="p3_q6-btn" onclick="checkSA('p3_q6')">Kiểm tra</button>
+        </div>
+        
+      <div class="solution-box" id="p3_q6-sol">
+        <div id="p3_q6-status"></div>
+        <div><strong>Đáp án chuẩn:</strong> <code>219,2±4,2</code><br><strong>Giải thích chi tiết:</strong><br>Diện tích tấm bìa hình chữ nhật là: $S=a\cdot b$.<br>- Giá trị trung bình: $\overline{S}=\overline{a}\cdot \overline{b}=20,3\times 10,8=219,24{\;\text{cm}}^{2}\approx 219,2{\;\text{cm}}^{2}$.<br>- Sai số tỉ đối: $δS=δa+δb=\dfrac{0,2}{20,3}+\dfrac{0,1}{10,8}\approx 0,009852+0,009259=0,019111 \left(1,91%\right)$.<br>- Sai số tuyệt đối: $ΔS=\overline{S}\cdot δS=219,24\times 0,019111\approx 4,19{\;\text{cm}}^{2}\approx 4,2{\;\text{cm}}^{2}$.<br>- <strong>Kết quả đo:</strong> $S=\left(219,2\pm 4,2\right){\;\text{cm}}^{2}$.</div>
+      </div>
+    </div>
+    
+
+    <div class="question-card" id="p3_q7-card">
+      <div class="q-header-row">
+        <span class="q-header">Câu 7.</span>
+        <button class="retry-btn" onclick="resetQuestion('p3_q7')">Làm lại câu này</button>
+      </div>
+      <div class="q-text">Một nhóm học sinh đo được hiệu điện thế giữa hai đầu một điện trở là $U=\left(10,0\pm 0,3\right)\;\text{V}$ và cường độ dòng điện qua điện trở là $I=\left(1,5\pm 0,2\right)\;\text{A}$. Viết kết quả tính giá trị của điện trở $R$. <em>(Kết quả lấy đến 1 chữ số sau dấu phẩy thập phân)</em>.</div>
+      
+        <div class="sa-box">
+          <input type="text" class="sa-input" id="p3_q7-input" placeholder="Nhập đáp án (VD: 3,5±0,3)" onkeydown="if(event.key==='Enter') checkSA('p3_q7')">
+          <button class="sa-check-btn" id="p3_q7-btn" onclick="checkSA('p3_q7')">Kiểm tra</button>
+        </div>
+        
+      <div class="solution-box" id="p3_q7-sol">
+        <div id="p3_q7-status"></div>
+        <div><strong>Đáp án chuẩn:</strong> <code>6,7±1,1</code><br><strong>Giải thích chi tiết:</strong><br>Theo định luật Ôm, điện trở được tính bằng công thức: $R=\dfrac{U}{I}$.<br>- Giá trị trung bình: $\overline{R}=\dfrac{\overline{U}}{\overline{I}}=\dfrac{10,0}{1,5}=\dfrac{20}{3}\approx 6,667 Ω\approx 6,7 Ω$.<br>- Sai số tỉ đối: $δR=δU+δI=\dfrac{0,3}{10,0}+\dfrac{0,2}{1,5}=0,03+0,1333=0,1633 \left(16,33%\right)$.<br>- Sai số tuyệt đối: $ΔR=\overline{R}\cdot δR=6,667\times 0,1633\approx 1,089 Ω\approx 1,1 Ω$.<br>- <strong>Kết quả đo:</strong> $R=\left(6,7\pm 1,1\right) Ω$.</div>
+      </div>
+    </div>
+    
+</div>
+
+<script>
+  const ANSWER_KEY = {"p1_q1": {"type": "mcq", "correct": "B"}, "p1_q2": {"type": "mcq", "correct": "B"}, "p1_q3": {"type": "mcq", "correct": "C"}, "p1_q4": {"type": "mcq", "correct": "B"}, "p1_q5": {"type": "mcq", "correct": "D"}, "p1_q6": {"type": "mcq", "correct": "D"}, "p1_q7": {"type": "mcq", "correct": "A"}, "p1_q8": {"type": "mcq", "correct": "D"}, "p1_q9": {"type": "mcq", "correct": "D"}, "p1_q10": {"type": "mcq", "correct": "C"}, "p1_q11": {"type": "mcq", "correct": "B"}, "p1_q12": {"type": "mcq", "correct": "A"}, "p1_q13": {"type": "mcq", "correct": "B"}, "p1_q14": {"type": "mcq", "correct": "C"}, "p1_q15": {"type": "mcq", "correct": "B"}, "p1_q16": {"type": "mcq", "correct": "D"}, "p1_q17": {"type": "mcq", "correct": "D"}, "p1_q18": {"type": "mcq", "correct": "A"}, "p1_q19": {"type": "mcq", "correct": "C"}, "p1_q20": {"type": "mcq", "correct": "B"}, "p1_q21": {"type": "mcq", "correct": "D"}, "p1_q22": {"type": "mcq", "correct": "C"}, "p1_q23": {"type": "mcq", "correct": "D"}, "p1_q24": {"type": "mcq", "correct": "B"}, "p1_q25": {"type": "mcq", "correct": "D"}, "p1_q26": {"type": "mcq", "correct": "D"}, "p1_q27": {"type": "mcq", "correct": "A"}, "p1_q28": {"type": "mcq", "correct": "C"}, "p2_q1": {"type": "tf", "subs": {"a": false, "b": true, "c": true, "d": true}}, "p2_q2": {"type": "tf", "subs": {"a": true, "b": false, "c": true, "d": false}}, "p2_q3": {"type": "tf", "subs": {"a": true, "b": false, "c": false, "d": true}}, "p2_q4": {"type": "tf", "subs": {"a": true, "b": true, "c": false, "d": false}}, "p2_q5": {"type": "tf", "subs": {"a": true, "b": false, "c": true, "d": false}}, "p2_q6": {"type": "tf", "subs": {"a": false, "b": false, "c": false, "d": false}}, "p2_q7": {"type": "tf", "subs": {"a": false, "b": true, "c": true, "d": false}}, "p2_q8": {"type": "tf", "subs": {"a": true, "b": false, "c": false, "d": false}}, "p2_q9": {"type": "tf", "subs": {"a": true, "b": false, "c": false, "d": true}}, "p3_q1": {"type": "sa", "ans": "4,3±0,2"}, "p3_q2": {"type": "essay", "ans": "Tự luận"}, "p3_q3": {"type": "sa", "ans": "5; 4; 4; 6; 4; 5"}, "p3_q4": {"type": "sa", "ans": "3,5±0,3"}, "p3_q5": {"type": "sa", "ans": "5,5±0,7"}, "p3_q6": {"type": "sa", "ans": "219,2±4,2"}, "p3_q7": {"type": "sa", "ans": "6,7±1,1"}};
+  const state = {};
+
+  function updateScore() {
+    let done = 0, ok = 0;
+    for (const [qid, meta] of Object.entries(ANSWER_KEY)) {
+      if (meta.type === 'essay') continue;
+      if (state[qid] && state[qid].done) done++;
+      if (state[qid] && state[qid].ok) ok++;
+    }
+    document.getElementById('done-count').textContent = done + '/43';
+    document.getElementById('correct-count').textContent = ok;
+  }
+
+  function checkMCQ(btn, chosen, qid) {
+    if (state[qid] && state[qid].done) return;
+    const correct = ANSWER_KEY[qid].correct;
+    state[qid] = { done: true, ok: (chosen === correct) };
+    const buttons = btn.parentElement.querySelectorAll('.mcq-opt');
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.ltr === correct) b.classList.add('correct');
+    });
+    const statusEl = document.getElementById(qid + '-status');
+    if (chosen === correct) {
+      statusEl.innerHTML = '<span class="status-tag ok">✓ Chính xác!</span>';
+    } else {
+      btn.classList.add('wrong');
+      statusEl.innerHTML = '<span class="status-tag err">✗ Chưa đúng (Đáp án đúng là ' + correct + ')</span>';
+    }
+    document.getElementById(qid + '-sol').classList.add('show');
+    updateScore();
+  }
+
+  function checkTF(qid, sub, chosen, btn) {
+    if (!state[qid]) state[qid] = { subs: {}, done: false, ok: false };
+    if (state[qid].subs[sub] !== undefined) return;
+    const expected = ANSWER_KEY[qid].subs[sub];
+    const isOk = (chosen === expected);
+    state[qid].subs[sub] = isOk;
+    const btns = btn.parentElement.querySelectorAll('.tf-btn');
+    btns.forEach(b => b.disabled = true);
+    btn.classList.add(isOk ? 'selected-correct' : 'selected-wrong');
+    if (!isOk) {
+      btns.forEach(b => {
+        if ((b.dataset.val === 'true') === expected) b.classList.add('selected-correct');
+      });
+    }
+    if (Object.keys(state[qid].subs).length === 4) {
+      state[qid].done = true;
+      const allOk = Object.values(state[qid].subs).every(v => v === true);
+      state[qid].ok = allOk;
+      const statusEl = document.getElementById(qid + '-status');
+      statusEl.innerHTML = allOk
+        ? '<span class="status-tag ok">✓ Xuất sắc! Đúng cả 4/4 ý.</span>'
+        : '<span class="status-tag err">! Hoàn thành 4 ý – Xem giải thích chi tiết bên dưới.</span>';
+      document.getElementById(qid + '-sol').classList.add('show');
+      updateScore();
+    }
+  }
+
+  function normalizeSA(s) {
+    return s.toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/\./g, ',')
+      .replace(/\+\-/g, '±')
+      .replace(/(cm2|cm²|kg|a|v|ω|°c|c)$/i, '');
+  }
+
+  function checkSA(qid) {
+    if (state[qid] && state[qid].done) return;
+    const inputEl = document.getElementById(qid + '-input');
+    const raw = inputEl.value.trim();
+    if (!raw) {
+      alert('Em hãy nhập đáp án trước khi bấm Kiểm tra nhé!');
+      return;
+    }
+    const expected = ANSWER_KEY[qid].ans;
+    const isOk = (normalizeSA(raw) === normalizeSA(expected));
+    state[qid] = { done: true, ok: isOk };
+    inputEl.disabled = true;
+    document.getElementById(qid + '-btn').disabled = true;
+    const statusEl = document.getElementById(qid + '-status');
+    statusEl.innerHTML = isOk
+      ? '<span class="status-tag ok">✓ Chính xác!</span>'
+      : '<span class="status-tag err">✗ Chưa chính xác!</span>';
+    document.getElementById(qid + '-sol').classList.add('show');
+    updateScore();
+  }
+
+  function revealEssay(qid) {
+    document.getElementById(qid + '-btn').disabled = true;
+    document.getElementById(qid + '-sol').classList.add('show');
+  }
+
+  function resetQuestion(qid) {
+    delete state[qid];
+    const card = document.getElementById(qid + '-card');
+    card.querySelectorAll('.mcq-opt').forEach(b => {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+    });
+    card.querySelectorAll('.tf-btn').forEach(b => {
+      b.disabled = false;
+      b.classList.remove('selected-correct', 'selected-wrong');
+    });
+    const inp = document.getElementById(qid + '-input');
+    if (inp) { inp.disabled = false; inp.value = ''; }
+    const btn = document.getElementById(qid + '-btn');
+    if (btn) btn.disabled = false;
+    const sol = document.getElementById(qid + '-sol');
+    if (sol) sol.classList.remove('show');
+    updateScore();
+  }
+
+  function resetAll() {
+    for (const qid of Object.keys(ANSWER_KEY)) {
+      resetQuestion(qid);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
